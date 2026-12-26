@@ -37,6 +37,39 @@ final class LogCapture: Logging, @unchecked Sendable {
     func debug(_: String, _: String, _: String, _: Int) {}
 }
 
+// MARK: - Logger.shared
+
+final class LoggerSharedConcurrencyTests: XCTestCase {
+    /// Smoke/regression test: `Logger.shared` is read and replaced from many threads at once and no message may get lost.
+    ///
+    /// Note: the real guard against data races is the compiler (Swift 6 language mode, `Logging: Sendable`) plus the lock
+    /// in `Logger`. This test is not a reliable race detector: in a mutation check (lock removed) neither a plain run nor
+    /// `swift test --sanitize=thread` flagged the race, since copying a `Logging` existential is not visible to TSan.
+    func testConcurrentReadsAndWritesOfSharedLogger() {
+        let previous = Logger.shared
+        defer { Logger.shared = previous }
+        let capture = LogCapture()
+        Logger.shared = capture
+
+        // `concurrentPerform` runs the iterations on multiple threads in parallel
+        let workers = 16
+        let iterationsPerWorker = 2000
+        DispatchQueue.concurrentPerform(iterations: workers) { worker in
+            for i in 0 ..< iterationsPerWorker {
+                if worker.isMultiple(of: 2) {
+                    Logger.shared = capture // writer
+                } else if i.isMultiple(of: 100) {
+                    Logger.shared.warning("message") // reader
+                } else {
+                    _ = Logger.shared // reader
+                }
+            }
+        }
+
+        XCTAssertEqual(capture.warnings.count, workers / 2 * (iterationsPerWorker / 100), "every message must reach the logger")
+    }
+}
+
 // MARK: - helpers
 
 private let now = Date(timeIntervalSince1970: 1_800_000_000) // fixed "today"
