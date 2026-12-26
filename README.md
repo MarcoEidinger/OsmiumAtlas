@@ -89,6 +89,38 @@ $ cd OsmiumAtlas
 $ make install
 ```
 
+### Linux
+
+The package also builds and runs on Linux. Install a [Swift toolchain](https://www.swift.org/install/linux/) (the CI uses Swift 6.2) and run
+
+```
+$ git clone https://github.com/MarcoEidinger/OsmiumAtlas.git
+$ cd OsmiumAtlas
+$ swift build -c release
+$ .build/release/iosdevdirectory check-en-dev
+```
+
+or, to install the binary into `/usr/local/bin` (use `prefix=` to choose another location):
+
+```
+$ make install            # may require write permissions for /usr/local/bin
+$ make install prefix=$HOME/.local
+```
+
+If you do not want to install Swift locally, use the official Docker image (the same one used by the CI):
+
+```
+$ docker run --rm -v "$PWD":/src -w /src swift:6.2 swift run iosdevdirectory check-en-dev
+```
+
+## Continuous Integration
+
+The GitHub Actions workflow [`swift.yml`](.github/workflows/swift.yml) builds the package and runs the tests on every push to `main`/`dev` and on every pull request. It runs on Linux (`ubuntu-latest`, inside the `swift:6.2` container), so you can reproduce a CI run locally with
+
+```
+$ docker run --rm -v "$PWD":/src -w /src swift:6.2 bash -c "swift build -v && swift test -v"
+```
+
 ## Logging
 
 Per default only errors and warnings are logged into the log file (e.g. feeds that cannot be fetched or that have no article with a usable date). You can enable detailed logging with argument `--debug`.
