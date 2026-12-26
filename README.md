@@ -78,7 +78,7 @@ $ mint install MarcoEidinger/OsmiumAtlas
 ### Installing from source
 
 You can also build and install from source by cloning this project and running
-`make install` (macOS 12 or later, Xcode 15 or later).
+`make install` (macOS 12 or later, Xcode 16 or later).
 
 Manually
 Run the following commands to build and install manually:
@@ -91,7 +91,7 @@ $ make install
 
 ### Linux
 
-The package also builds and runs on Linux. Install a [Swift toolchain](https://www.swift.org/install/linux/) (the CI uses Swift 6.2) and run
+The package also builds and runs on Linux. Install a [Swift toolchain](https://www.swift.org/install/linux/) (Swift 6.0 or later; the CI uses Swift 6.2) and run
 
 ```
 $ git clone https://github.com/MarcoEidinger/OsmiumAtlas.git
