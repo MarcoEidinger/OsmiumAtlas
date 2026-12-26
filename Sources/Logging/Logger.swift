@@ -50,22 +50,22 @@ public struct BeaverLogger {
 extension BeaverLogger: Logging {
     public func error(_ message: String, _ file: String = #file, _ function: String = #function, _ line: Int = #line) {
         guard logLevel >= .error else { return }
-        log.error(message, file, function, line: line)
+        log.error(message, file: file, function: function, line: line)
     }
 
     public func warning(_ message: String, _ file: String = #file, _ function: String = #function, _ line: Int = #line) {
         guard logLevel >= .warning else { return }
-        log.warning(message, file, function, line: line)
+        log.warning(message, file: file, function: function, line: line)
     }
 
     public func info(_ message: String, _ file: String = #file, _ function: String = #function, _ line: Int = #line) {
         guard logLevel >= .info else { return }
-        log.info(message, file, function, line: line)
+        log.info(message, file: file, function: function, line: line)
     }
 
     public func debug(_ message: String, _ file: String = #file, _ function: String = #function, _ line: Int = #line) {
         guard logLevel >= .debug else { return }
-        log.debug(message, file, function, line: line)
+        log.debug(message, file: file, function: function, line: line)
     }
 
     public func reset() {
