@@ -11,7 +11,7 @@ struct iOSDevDirectoryEnglishDevBlogs: AsyncParsableCommand {
     @Flag(help: "Debug/Verbose logging")
     var debug = false
 
-    mutating func runAsync() async throws {
+    mutating func run() async throws {
         do {
             Logger.shared = BeaverLogger.create(verbose: debug, logDestination: .defaultFile)
             let result = try await CLIUtil().getSitesAndStats()

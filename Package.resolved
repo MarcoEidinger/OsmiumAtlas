@@ -1,61 +1,32 @@
 {
-  "object": {
-    "pins": [
-      {
-        "package": "AsyncCompatibilityKit",
-        "repositoryURL": "https://github.com/KaiOelfke/AsyncCompatibilityKit",
-        "state": {
-          "branch": "main",
-          "revision": "38333d1d1b9638df4d342c502d9c5a3369471135",
-          "version": null
-        }
-      },
-      {
-        "package": "FeedKit",
-        "repositoryURL": "https://github.com/nmdias/FeedKit.git",
-        "state": {
-          "branch": null,
-          "revision": "68493a33d862c33c9a9f67ec729b3b7df1b20ade",
-          "version": "9.1.2"
-        }
-      },
-      {
-        "package": "OhhAuth",
-        "repositoryURL": "https://github.com/mw99/OhhAuth.git",
-        "state": {
-          "branch": null,
-          "revision": "2b14d3c8087ea9a40b731cfa1bdb0f6f38509448",
-          "version": "1.1.0"
-        }
-      },
-      {
-        "package": "swift-argument-parser",
-        "repositoryURL": "https://github.com/MarcoEidinger/swift-argument-parser",
-        "state": {
-          "branch": "async",
-          "revision": "dfeefc76dc15f1979a84e6a57c552571602478b3",
-          "version": null
-        }
-      },
-      {
-        "package": "Swifter",
-        "repositoryURL": "https://github.com/mattdonnelly/Swifter",
-        "state": {
-          "branch": null,
-          "revision": "50682ebe64e4c08f18957ccfd16888f035c20755",
-          "version": "2.5.0"
-        }
-      },
-      {
-        "package": "SwiftyBeaver",
-        "repositoryURL": "https://github.com/SwiftyBeaver/SwiftyBeaver.git",
-        "state": {
-          "branch": null,
-          "revision": "2c039501d6eeb4d4cd4aec4a8d884ad28862e044",
-          "version": "1.9.5"
-        }
+  "pins" : [
+    {
+      "identity" : "feedkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/nmdias/FeedKit.git",
+      "state" : {
+        "revision" : "02a67fe6cba6aade0d430bb4d9956ed9104988ec",
+        "version" : "10.10.4"
       }
-    ]
-  },
-  "version": 1
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser.git",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
+      }
+    },
+    {
+      "identity" : "swiftybeaver",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SwiftyBeaver/SwiftyBeaver.git",
+      "state" : {
+        "revision" : "8cba041db09596183331d123f337d0eb2e6e8e91",
+        "version" : "2.1.1"
+      }
+    }
+  ],
+  "version" : 2
 }
