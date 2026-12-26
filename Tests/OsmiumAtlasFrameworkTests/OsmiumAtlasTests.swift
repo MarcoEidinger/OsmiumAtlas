@@ -24,6 +24,7 @@ final class OsmiumAtlasLiveTests: XCTestCase {
     }
 }
 
+/// `@unchecked Sendable` is justified: all mutable state is accessed while holding `lock`.
 final class LogCapture: Logging, @unchecked Sendable {
     private let lock = NSLock()
     private var _warnings: [String] = []

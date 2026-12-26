@@ -1,7 +1,7 @@
 import Foundation
 
 /// representing a post on a blog / site
-public struct Article: FeedItem, Codable {
+public struct Article: FeedItem, Codable, Sendable {
     internal init(title: String?, url: String?, publishedDate: Date? = nil) {
         self.title = title
         self.url = url

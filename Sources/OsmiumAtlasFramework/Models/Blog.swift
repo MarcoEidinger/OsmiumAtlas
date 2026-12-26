@@ -1,7 +1,7 @@
 import Foundation
 
 /// representing a blog / site listed in iOS Dev Directory (https://raw.githubusercontent.com/daveverwer/iOSDevDirectory/master/blogs.json)
-public struct Blog: Codable {
+public struct Blog: Codable, Sendable {
     public var title: String
     public var author: String
     public var site_url: String?
