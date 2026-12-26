@@ -1,7 +1,7 @@
 import Foundation
 
 /// representing the statistics of the sites / blogs with respect to recent activity
-public struct SitesStats: Codable {
+public struct SitesStats: Codable, Sendable {
     /// number of blogs that were checked, i.e. blogs with a feed URL. This is the denominator of all percentages.
     ///
     /// Blogs whose feed is unreachable, unparsable or without any dated article count as inactive.

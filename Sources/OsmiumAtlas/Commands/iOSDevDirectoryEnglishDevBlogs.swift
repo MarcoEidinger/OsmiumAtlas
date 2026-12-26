@@ -4,7 +4,7 @@ import Logging
 import OsmiumAtlasFramework
 
 struct iOSDevDirectoryEnglishDevBlogs: AsyncParsableCommand {
-    static var configuration = CommandConfiguration(
+    static let configuration = CommandConfiguration(
         commandName: "check-en-dev"
     )
 

@@ -6,8 +6,8 @@ import FoundationNetworking
 import Logging
 
 /// main API for command-line tool
-public class iOSDevDirectoryNetworkingService {
-    private var directoryRemoteFilePath: String = "https://raw.githubusercontent.com/daveverwer/iOSDevDirectory/master/blogs.json"
+public final class iOSDevDirectoryNetworkingService: Sendable {
+    private let directoryRemoteFilePath: String = "https://raw.githubusercontent.com/daveverwer/iOSDevDirectory/master/blogs.json"
 
     /// Upper limit of feed requests in flight at the same time.
     ///

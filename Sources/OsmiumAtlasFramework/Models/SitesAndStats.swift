@@ -1,7 +1,7 @@
 import Foundation
 
 /// representing the combined information of sites (with most recent article) and its stats
-public struct SitesAndStats: Codable {
+public struct SitesAndStats: Codable, Sendable {
     public init(sites: [Blog], stats: SitesStats) {
         self.sites = sites
         self.stats = stats

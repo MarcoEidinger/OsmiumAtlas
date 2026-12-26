@@ -1,7 +1,7 @@
 import Foundation
 import SwiftyBeaver
 
-public enum LogDestination {
+public enum LogDestination: Sendable {
     case console
     case defaultFile
     case file(URL)
@@ -79,7 +79,7 @@ extension BeaverLogger: Logging {
 }
 
 /// A log level can be used to make logging conditional, e.g. only errors with log level `error` but log infos, warning and errors with log level `info`
-public enum LogLevel: Comparable {
+public enum LogLevel: Comparable, Sendable {
     /// error
     case error
     /// warning
@@ -91,7 +91,7 @@ public enum LogLevel: Comparable {
 }
 
 /// common interface for Loggers
-public protocol Logging {
+public protocol Logging: Sendable {
     /// log an error
     /// - Parameters:
     ///   - message: to be logged
@@ -160,6 +160,24 @@ public extension Logging {
 
 /// :nodoc:
 public enum Logger {
-    /// singleton to access logger
-    public static var shared: Logging = NoLogger()
+    /// singleton to access logger, safe to read and replace from any task or thread
+    public static var shared: Logging {
+        get { storage.value }
+        set { storage.value = newValue }
+    }
+
+    private static let storage = LoggerStorage()
+}
+
+/// Lock-protected holder of the shared logger.
+///
+/// `@unchecked Sendable` is justified: the only mutable state (`_value`) is accessed exclusively while holding `lock`.
+private final class LoggerStorage: @unchecked Sendable {
+    private let lock = NSLock()
+    private var _value: Logging = NoLogger()
+
+    var value: Logging {
+        get { lock.lock(); defer { lock.unlock() }; return _value }
+        set { lock.lock(); defer { lock.unlock() }; _value = newValue }
+    }
 }
