@@ -1,5 +1,8 @@
 
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import Logging
 
 /// main API for command-line tool
