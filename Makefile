@@ -7,9 +7,9 @@ srcdir = Sources
 
 REPODIR = $(shell pwd)
 BUILDDIR = $(REPODIR)/.build
-SOURCES = $(wildcard $(srcdir)/**/*.swift)
+SOURCES = $(shell find $(srcdir) -name "*.swift")
 
-.DEFAULT_GOAL = all
+.DEFAULT_GOAL = build-for-release
 
 build-for-release: $(SOURCES)
 	@swift build \
@@ -26,7 +26,7 @@ install: build-for-release
 uninstall:
 	@rm -rf "$(bindir)/iosdevdirectory"
 
-.PHONY: clean
+.PHONY: distclean
 distclean:
 	@rm -f $(BUILDDIR)/release
 

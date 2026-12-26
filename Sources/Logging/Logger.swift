@@ -71,6 +71,11 @@ extension BeaverLogger: Logging {
     public func reset() {
         log.removeAllDestinations()
     }
+
+    public func flush() {
+        // SwiftyBeaver writes asynchronously, give it the chance to finish before the process exits
+        _ = log.flush(secondTimeout: 3)
+    }
 }
 
 /// A log level can be used to make logging conditional, e.g. only errors with log level `error` but log infos, warning and errors with log level `info`
@@ -121,6 +126,9 @@ public protocol Logging {
     func debug(_ message: String, _ file: String, _ function: String, _ line: Int)
 
     func reset()
+
+    /// block until pending log messages are written (call before the process exits)
+    func flush()
 }
 
 /// :nodoc:
@@ -146,6 +154,8 @@ public extension Logging {
     }
 
     func reset() {}
+
+    func flush() {}
 }
 
 /// :nodoc:

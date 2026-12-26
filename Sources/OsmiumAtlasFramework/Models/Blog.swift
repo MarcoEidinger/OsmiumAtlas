@@ -19,13 +19,17 @@ extension Blog: Identifiable {
 extension Blog {
     static var dateFormatter: DateFormatter {
         let formatter = DateFormatter()
+        // output must not depend on the machine's locale (e.g. non-Gregorian calendars) or time zone
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.calendar = Calendar(identifier: .gregorian)
         formatter.dateFormat = "MM/dd/yyyy"
         return formatter
     }
 
     static var encoder: JSONEncoder {
         let encoder = JSONEncoder()
-        encoder.outputFormatting = .withoutEscapingSlashes
+        encoder.outputFormatting = [.withoutEscapingSlashes, .prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .formatted(Blog.dateFormatter)
         return encoder
     }

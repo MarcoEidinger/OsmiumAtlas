@@ -12,7 +12,9 @@ public struct SitesAndStats: Codable {
 
     public func asJson() throws -> String {
         let json = try Blog.encoder.encode(self)
-        let jsonString = String(data: json, encoding: .utf8)!
+        guard let jsonString = String(data: json, encoding: .utf8) else {
+            throw EncodingError.invalidValue(json, EncodingError.Context(codingPath: [], debugDescription: "JSON is not valid UTF-8"))
+        }
         return jsonString
     }
 }

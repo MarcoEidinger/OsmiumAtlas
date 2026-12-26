@@ -14,10 +14,12 @@ extension Blog {
             Logger.shared.error("Error \(error.localizedDescription) for trying to determine last post date for blog \(blog.title)")
             return blog
         }
-        guard let lfi = feed.latestItem else { return blog }
-        let article = Article(feedItem: lfi)
-        guard let published_date = article.published_date, published_date < Date() else { return blog }
-        blog.most_recent_article = article
+        // items without a date or dated in the future are already excluded by `latestItem`
+        guard let latest = feed.latestItem() else {
+            Logger.shared.debug("No dated, already published item found in feed of blog \(blog.title)")
+            return blog
+        }
+        blog.most_recent_article = Article(feedItem: latest)
         return blog
     }
 }
