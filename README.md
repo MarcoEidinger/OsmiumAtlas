@@ -25,7 +25,7 @@ The result set is sorted by date in descending order.
 You can pipe the results into a new file
 
 ```
-$ swift run iosdevdirectory > latestBlogs.json
+$ swift run iosdevdirectory > latestBlogs.json   # exits with a non-zero status (and an error on stderr) if the result could not be determined
 ```
 
 Example of result set (in January 2022)
@@ -47,15 +47,24 @@ Example of result set (in January 2022)
   ],
   "stats": {
     "sites_total": 1,
+    "sites_with_article": 1,
+    "sites_active_30d": 1,
+    "sites_active_30d_in_percentage": 100,
     "sites_active_60d": 1,
     "sites_active_60d_in_percentage": 100,
     "sites_active_90d": 1,
-    "sites_active_90d_in_percentage": 100,
-    "sites_active_30d": 1,
-    "sites_active_30d_in_percentage": 100
+    "sites_active_90d_in_percentage": 100
   }
 }
 ```
+
+### How the stats are calculated
+
+- `sites_total` is the number of blogs for which a feed URL is listed in the directory (blogs without feed URL are not counted). It is the denominator of all percentages.
+- `sites_with_article` is the number of those blogs for which a most recent article could be determined. Only these blogs are listed in `sites`. Blogs with an unreachable or unparsable feed, or without any dated article, are counted as *not active*.
+- `sites_active_Nd` is the number of blogs whose most recent article was published within the last N days. Percentages are rounded to whole numbers.
+- The most recent article is the newest item by date. Items without a date or dated in the future are ignored. If an item has no `pubDate` / `published` / `date_published`, the fallbacks `dc:date` / `updated` / `date_modified` are used.
+- Dates are printed as `MM/dd/yyyy` in UTC.
 
 P.S.: Sub command `check-en-dev` can be ommited as it is the default.
 

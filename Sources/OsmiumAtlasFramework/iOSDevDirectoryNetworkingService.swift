@@ -6,7 +6,14 @@ import Logging
 public class iOSDevDirectoryNetworkingService {
     private var directoryRemoteFilePath: String = "https://raw.githubusercontent.com/daveverwer/iOSDevDirectory/master/blogs.json"
 
-    public init() {}
+    /// Upper limit of feed requests in flight at the same time.
+    ///
+    /// Firing hundreds of requests at once makes most of them run into the request timeout, which silently shrinks the result set.
+    private let maxConcurrentFeedRequests: Int
+
+    public init(maxConcurrentFeedRequests: Int = 20) {
+        self.maxConcurrentFeedRequests = max(1, maxConcurrentFeedRequests)
+    }
 
     /// fetch (networking call) all development blogs, written in English, from iOS Dev Directory
     /// - Returns: all development blogs (written in English) listed in iOS Dev Directory
@@ -28,39 +35,52 @@ public class iOSDevDirectoryNetworkingService {
         let differenceInSeconds = Int(endDate.timeIntervalSince(startDate))
         Logger.shared.debug("Performance: \(differenceInSeconds) seconds")
 
-        let sortedBlogsWithMostRecentArticle = blogsWithMostRecentArticle.sorted(by: { $0.most_recent_article!.published_date!.compare($1.most_recent_article!.published_date!) == .orderedDescending })
-
-        return sortedBlogsWithMostRecentArticle
+        return blogsWithMostRecentArticle.sorted { lhs, rhs in
+            (lhs.most_recent_article?.published_date ?? .distantPast) > (rhs.most_recent_article?.published_date ?? .distantPast)
+        }
     }
 
     func getLocalizedBlogDirectories() async throws -> [LocalizedBlogDirectory] {
-        guard let url = URL(string: directoryRemoteFilePath) else { fatalError() }
-        let result = try await URLSession.shared.data(from: url)
-        return try JSONDecoder().decode([LocalizedBlogDirectory].self, from: result.0)
+        guard let url = URL(string: directoryRemoteFilePath) else { throw URLError(.badURL) }
+        let (data, response) = try await URLSession.shared.data(from: url)
+        if let httpResponse = response as? HTTPURLResponse, !(200 ..< 300).contains(httpResponse.statusCode) {
+            throw URLError(.badServerResponse, userInfo: [NSLocalizedDescriptionKey: "iOS Dev Directory responded with HTTP status \(httpResponse.statusCode)"])
+        }
+        return try JSONDecoder().decode([LocalizedBlogDirectory].self, from: data)
     }
 
     /// Perform network calls to blog site to retrieve RSS feed and most recent article
+    ///
+    /// At most `maxConcurrentFeedRequests` requests are in flight at the same time.
     /// - Parameter blogs: blog entries with no `most_recent_article`
     /// - Returns: subset of `blogs` and  subset entries are guaranteed to have `most_recent_article`
     func fetchBlogsWithRssFeedItem(for blogs: [Blog]) async -> [Blog] {
-        let blogsWithRssFeedItem = await withTaskGroup(of: Blog.self, returning: [Blog].self) { group in
-            for blog in blogs {
+        let limit = maxConcurrentFeedRequests
+        return await withTaskGroup(of: Blog.self, returning: [Blog].self) { group in
+            var pending = blogs.makeIterator()
+
+            func addNextTask() {
+                guard let blog = pending.next() else { return }
                 group.addTask {
                     let checkedBlog = await blog.fetchLatestPostDateFromRss()
                     Logger.shared.debug("\(blog.title) checked for timestamp")
-                    return (checkedBlog)
+                    return checkedBlog
                 }
             }
 
+            for _ in 0 ..< limit {
+                addNextTask()
+            }
+
             var blogsWithRssFeedItem: [Blog] = []
-            for await checkedBlog in group {
+            while let checkedBlog = await group.next() {
                 if checkedBlog.most_recent_article?.published_date != nil {
                     blogsWithRssFeedItem.append(checkedBlog)
                 }
+                addNextTask() // keep the window full
             }
             Logger.shared.debug("All blogs checked for timestamp")
             return blogsWithRssFeedItem
         }
-        return blogsWithRssFeedItem
     }
 }
