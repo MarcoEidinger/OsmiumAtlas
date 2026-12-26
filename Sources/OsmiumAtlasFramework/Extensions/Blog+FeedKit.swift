@@ -15,8 +15,13 @@ extension Blog {
             return blog
         }
         // items without a date or dated in the future are already excluded by `latestItem`
-        guard let latest = feed.latestItem() else {
-            Logger.shared.debug("No dated, already published item found in feed of blog \(blog.title)")
+        let items = feed.items
+        guard let latest = items.latestItem() else {
+            if items.isEmpty {
+                Logger.shared.warning("Feed of blog \(blog.title) has no items, no most recent article can be determined")
+            } else {
+                Logger.shared.warning("Feed of blog \(blog.title) has \(items.count) items but none with a usable publication date (missing, empty or in the future), no most recent article can be determined")
+            }
             return blog
         }
         blog.most_recent_article = Article(feedItem: latest)

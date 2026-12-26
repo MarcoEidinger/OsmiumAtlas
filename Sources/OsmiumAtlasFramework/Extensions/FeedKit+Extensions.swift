@@ -2,23 +2,18 @@ import FeedKit
 import Foundation
 
 extension Feed {
-    /// The most recently published item of the feed that is not dated in the future.
-    ///
-    /// Feeds are not guaranteed to be sorted newest first. Items without any usable date and items that are
-    /// scheduled for the future are ignored, so a single draft/scheduled entry cannot hide the real latest article.
-    func latestItem(notAfter now: Date = Date()) -> FeedItem? {
-        let items: [FeedItem]
+    /// all items of the feed, independent of the feed format
+    var items: [FeedItem] {
         switch self {
         case let .atom(feed): // Atom Syndication Format Feed Model
-            items = feed.entries ?? []
+            return feed.entries ?? []
         case let .rss(feed): // Really Simple Syndication Feed Model
-            items = feed.channel?.items ?? []
+            return feed.channel?.items ?? []
         case let .rdf(feed): // RDF Site Summary Feed Model
-            items = feed.items ?? []
+            return feed.items ?? []
         case let .json(feed): // JSON Feed Model
-            items = feed.items ?? []
+            return feed.items ?? []
         }
-        return items.latestItem(notAfter: now)
     }
 }
 

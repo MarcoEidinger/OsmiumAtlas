@@ -16,7 +16,7 @@ public struct BeaverLogger {
                   verbose: Bool,
                   format: String)
     {
-        logLevel = verbose ? .debug : .error
+        logLevel = verbose ? .debug : .warning
 
         log = SwiftyBeaver.self
 

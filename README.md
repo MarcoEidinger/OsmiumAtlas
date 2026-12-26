@@ -91,7 +91,7 @@ $ make install
 
 ## Logging
 
-Per default only errors are logged into the log file. You can enable detailed logging with argument `--debug`.
+Per default only errors and warnings are logged into the log file (e.g. feeds that cannot be fetched or that have no article with a usable date). You can enable detailed logging with argument `--debug`.
 
 ```
 $ swift run iosdevdirectory check-en-dev --debug
