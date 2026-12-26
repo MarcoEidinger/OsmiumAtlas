@@ -1,3 +1,4 @@
+import Logging
 @testable import OsmiumAtlasFramework
 import XCTest
 
@@ -21,6 +22,18 @@ final class OsmiumAtlasLiveTests: XCTestCase {
         XCTAssertEqual(blogsWithMostRecentArticle.count, 1)
         XCTAssertNotNil(blogsWithMostRecentArticle[0].most_recent_article?.published_date)
     }
+}
+
+final class LogCapture: Logging, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _warnings: [String] = []
+    private var _errors: [String] = []
+    var warnings: [String] { lock.lock(); defer { lock.unlock() }; return _warnings }
+    var errors: [String] { lock.lock(); defer { lock.unlock() }; return _errors }
+    func error(_ message: String, _: String, _: String, _: Int) { lock.lock(); _errors.append(message); lock.unlock() }
+    func warning(_ message: String, _: String, _: String, _: Int) { lock.lock(); _warnings.append(message); lock.unlock() }
+    func info(_: String, _: String, _: String, _: Int) {}
+    func debug(_: String, _: String, _: String, _: Int) {}
 }
 
 // MARK: - helpers
@@ -250,5 +263,43 @@ final class FeedFormatTests: XCTestCase {
         }
         let none = try await iOSDevDirectoryNetworkingService().blogsWithMostRecentArticle(for: [])
         XCTAssertTrue(none.isEmpty)
+    }
+
+    // MARK: feeds without usable article are reported (warning), not silently dropped
+
+    private func warnings(for blog: Blog) async -> [String] {
+        let capture = LogCapture()
+        let previous = Logger.shared
+        Logger.shared = capture
+        defer { Logger.shared = previous }
+        _ = await blog.fetchLatestPostDateFromRss()
+        XCTAssertTrue(capture.errors.isEmpty, "unexpected errors: \(capture.errors)")
+        return capture.warnings
+    }
+
+    func testWarnsAboutFeedWithoutItems() async throws {
+        let warnings = await warnings(for: try feedBlog("w1.xml", rss("")))
+        XCTAssertEqual(warnings.count, 1)
+        XCTAssertTrue(warnings[0].contains("w1.xml") && warnings[0].contains("no items"), warnings[0])
+    }
+
+    func testWarnsAboutFeedWithoutDates() async throws {
+        let items = "<item><title>a</title></item><item><title>b</title><pubDate></pubDate></item>"
+        let warnings = await warnings(for: try feedBlog("w2.xml", rss(items)))
+        XCTAssertEqual(warnings.count, 1)
+        XCTAssertTrue(warnings[0].contains("w2.xml") && warnings[0].contains("2 items") && warnings[0].contains("usable publication date"), warnings[0])
+    }
+
+    func testWarnsAboutFeedWithOnlyFutureItems() async throws {
+        let items = "<item><title>scheduled</title><pubDate>Fri, 01 Jan 2100 10:00:00 GMT</pubDate></item>"
+        let warnings = await warnings(for: try feedBlog("w3.xml", rss(items)))
+        XCTAssertEqual(warnings.count, 1)
+        XCTAssertTrue(warnings[0].contains("usable publication date"), warnings[0])
+    }
+
+    func testNoWarningForHealthyFeed() async throws {
+        let items = "<item><title>ok</title><pubDate>Mon, 01 Dec 2025 10:00:00 GMT</pubDate></item><item><title>undated</title></item>"
+        let warnings = await warnings(for: try feedBlog("w4.xml", rss(items)))
+        XCTAssertTrue(warnings.isEmpty, "\(warnings)")
     }
 }
